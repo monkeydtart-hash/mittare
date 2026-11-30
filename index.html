@@ -832,7 +832,7 @@ function renderFind(){
     const yrs=[]; for(let y=BE;y>=BE-20;y--) yrs.push(y);
     const age=S.year?BE-S.year+1:null;
     h+=`<div class="picked"><div><b>${m.n}</b><span>กลุ่ม: ${grpNm(m)}${age?` · อายุรถ ${age} ปี`:''}</span></div><button id="fclr">เปลี่ยนรุ่น</button></div>${m.v==='pickup'?'<div class="hint">อย่าลืมเลือกแบบกระบะ (4 ประตู / แคป / ติดคอก / ติดตู้) ในข้อ 2</div>':m.v==='van'?'<div class="hint">อย่าลืมเลือกการใช้งานรถตู้ในข้อ 2</div>':m.v==='moto'?'<div class="hint">อย่าลืมเลือกจังหวัดที่จดทะเบียนในข้อ 2</div>':''}
-      <div class="yr"><select id="fyr" aria-label="ปีจดทะเบียน"><option value="">เลือกปีจดทะเบียน (พ.ศ.)</option>${yrs.map(y=>`<option value="${y}"${S.year===y?' selected':''}>${y}</option>`).join('')}<option value="old"${S.year===BE-21?' selected':''}>${BE-21} หรือเก่ากว่า</option></select></div>`;
+      <div class="yr"><select id="fyr" aria-label="ปีจดทะเบียน"><option value="">เลือกปีจดทะเบียน (พ.ศ. / ค.ศ.)</option>${yrs.map(y=>`<option value="${y}"${S.year===y?' selected':''}>พ.ศ. ${y} / ค.ศ. ${y-543}</option>`).join('')}<option value="old"${S.year===BE-21?' selected':''}>พ.ศ. ${BE-21} / ค.ศ. ${BE-564} หรือเก่ากว่า</option></select></div>`;
   }
   $('find').innerHTML=h;
   if(!m){
@@ -910,7 +910,7 @@ function renderQs(){
 const subNm=()=>{const sb=SUBS[S.veh]; return sb?sb.o.find(o=>o[0]===S.sub)[1]:'';};
 const vehNm=()=>{const n=VEH.find(x=>x.id===S.veh).nm, s=subNm(); return s?`${n} · ${s}`:n;};
 const ageNm=()=>AGE_NM[S.age];
-const carDesc=()=>(S.model?S.model.n+(S.year?` ปี ${S.year<=BE-21?BE-21+' หรือเก่ากว่า':S.year}`:'')+' · ':'')+vehNm()+(S.veh!=='truck'?' อายุ '+ageNm():'')+(S.veh==='moto'?` (${S.cc} cc, ${PROV_NM[S.prov]})`:'');
+const carDesc=()=>(S.model?S.model.n+(S.year?` ปี ${S.year<=BE-21?`${BE-21} (${BE-564}) หรือเก่ากว่า`:`${S.year} (${S.year-543})`}`:'')+' · ':'')+vehNm()+(S.veh!=='truck'?' อายุ '+ageNm():'')+(S.veh==='moto'?` (${S.cc} cc, ${PROV_NM[S.prov]})`:'');
 
 function plansFor(){
   const [amin,amax]=AGE[S.age], noAge=S.veh==='truck';
