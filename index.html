@@ -95,6 +95,27 @@
   .plan .mdl{padding:8px 14px 0;font-size:12.5px;color:var(--tm);line-height:1.5}
   .plan .mdl b{color:var(--dg)}
   .sbh{margin-top:8px}
+  .tbl div.on{background:#fff3cf;margin:0 -10px;padding:5px 10px;border-radius:6px;font-weight:700}
+  /* ---------- ค้นหารุ่นรถ ---------- */
+  .find{background:var(--cr);border:1.5px solid rgba(196,154,58,.45);border-radius:14px;padding:12px;margin-bottom:14px}
+  .find .lb{font-size:14px;font-weight:700;color:var(--dg);margin-bottom:8px}
+  .fbox{position:relative}
+  .find input,.find select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:var(--tx)}
+  .find input:focus,.find select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px rgba(196,154,58,.2)}
+  .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(6,51,31,.15);z-index:20;max-height:320px;overflow:auto}
+  .sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;border-top:1px solid #eef2ef;background:#fff;text-align:left;font:inherit;font-size:15px;color:var(--tx)}
+  .sug button:first-child{border-top:0}
+  .sug button:hover,.sug button.hi{background:var(--soft)}
+  .sug small{color:var(--tm);font-size:12.5px;white-space:nowrap}
+  .sug .no{padding:12px 14px;font-size:14px;color:var(--tm)}
+  .picked{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid var(--gd);border-radius:12px;padding:8px 8px 8px 14px}
+  .picked b{display:block;font-size:16px;color:var(--dg)}
+  .picked span{font-size:13px;color:var(--tm)}
+  .picked button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;font-weight:700;color:var(--dg);flex:0 0 auto}
+  .yr{margin-top:10px}
+  .find .hint{margin-top:8px}
+  .or{display:flex;align-items:center;gap:10px;color:var(--tm);font-size:13px;margin:0 0 12px}
+  .or:before,.or:after{content:'';flex:1;border-top:1px solid var(--line)}
   .vehicles .veh:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
   @media (min-width:640px){.vehicles .veh:last-child:nth-child(odd){grid-column:2;width:auto}}
 
@@ -205,6 +226,8 @@
 <div class="wrap">
   <div class="step">
     <h2><span class="num">1</span>รถของคุณเป็นแบบไหน?</h2>
+    <div class="find" id="find"></div>
+    <div class="or">หรือเลือกประเภทรถเอง</div>
     <div class="vehicles" id="vehicles"></div>
   </div>
 
@@ -338,6 +361,82 @@ const SUBS={
     ['taxi','แท็กซี่','รถแท็กซี่ส่วนบุคคล']]},
 };
 
+/* ---------- รายชื่อรุ่นรถ (จับกลุ่มตามตารางอัตราเบี้ยมิตรแท้ ปี 2569) ----------
+   [ชื่อรุ่น, คำค้นเพิ่ม, ประเภทรถ, แบบย่อย, พิเศษ]
+   พิเศษ: t:'yc' Yaris Cross / 'benz' C-E Class / 'suv' อยู่ในตาราง SUV หนึ่งเดียว · e: กลุ่มราคา EV (0–4) · byd: BYD · cc: มอเตอร์ไซค์ */
+const MODELS=[
+  /* Eco Car */
+  ['Honda Brio','บริโอ้','sedan','eco'],['Honda Brio Amaze','อเมซ amaze','sedan','eco'],
+  ['Suzuki Swift 1.2','สวิฟ สวิฟท์','sedan','eco'],['Suzuki Celerio','เซเลริโอ','sedan','eco'],['Suzuki Ciaz','เซียส','sedan','eco'],
+  ['Mitsubishi Mirage','มิราจ','sedan','eco'],['Mitsubishi Attrage','แอททราจ','sedan','eco'],
+  ['Nissan Almera','อัลเมร่า','sedan','eco'],['Nissan March','มาร์ช','sedan','eco'],['Nissan Note','โน้ต','sedan','eco'],
+  ['Toyota Yaris 1.2 / Yaris Ativ','ยาริส เอทีฟ ativ','sedan','eco'],
+  /* เก๋งเล็ก */
+  ['Honda City','ซิตี้ city hatchback','sedan','small'],['Honda Jazz','แจ๊ส','sedan','small'],['Honda Mobilio','โมบิลิโอ','sedan','small'],
+  ['Honda BR-V','brv บีอาร์วี','sedan','small'],['Honda WR-V','wrv','sedan','small'],
+  ['Toyota Vios','วีออส','sedan','small'],['Toyota Yaris 1.5','ยาริส','sedan','small'],['Toyota Avanza','อแวนซ่า','sedan','small'],
+  ['Mazda 2','มาสด้า2 mazda2','sedan','small'],['Suzuki Swift 1.5','สวิฟ สวิฟท์','sedan','small'],['Ford Fiesta','เฟียสต้า','sedan','small'],
+  ['MG 3','mg3 เอ็มจี','sedan','small'],['MG 5','mg5 เอ็มจี','sedan','small'],
+  /* เก๋งกลาง */
+  ['Toyota Corolla Altis','อัลติส altis','sedan','mid'],['Toyota Sienta','เซียนต้า','sedan','mid'],['Toyota C-HR','chr ซีเอชอาร์','sedan','mid'],
+  ['Honda Civic','ซีวิค','sedan','mid'],['Honda Freed','ฟรีด','sedan','mid'],
+  ['Mazda 3','มาสด้า3 mazda3','sedan','mid'],['Mazda CX-3','cx3','sedan','mid'],['Mazda CX-30','cx30','sedan','mid'],
+  ['Nissan Sylphy','ซิลฟี่','sedan','mid'],['Nissan Pulsar','พัลซาร์','sedan','mid'],['Nissan Tiida','ทีด้า','sedan','mid'],
+  ['Nissan Sunny Neo','นีโอ neo','sedan','mid'],['Nissan Kicks e-Power','คิกส์ kicks','sedan','mid'],
+  ['Mitsubishi Lancer EX','แลนเซอร์','sedan','mid'],['Ford Focus','โฟกัส','sedan','mid'],['MG 6','mg6','sedan','mid'],
+  /* เก๋งใหญ่ */
+  ['Toyota Camry','คัมรี่','sedan','large'],['Toyota Wish','วิช','sedan','large'],['Toyota Prius','พรีอุส','sedan','large'],
+  ['Honda Accord','แอคคอร์ด','sedan','large'],['Nissan Teana','เทียน่า','sedan','large'],['Mitsubishi Space Wagon','สเปซวากอน','sedan','large'],
+  /* ยุโรป */
+  ['Mercedes-Benz C-Class','เบนซ์ benz c200 c220 c300 c350','sedan','euro',{t:'benz'}],
+  ['Mercedes-Benz E-Class','เบนซ์ benz e200 e220 e300 e350','sedan','euro',{t:'benz'}],
+  ['Mercedes-Benz รุ่นอื่น','เบนซ์ benz gla glc cla a-class','sedan','euro'],
+  ['BMW','บีเอ็ม series 3 5 x1 x3','sedan','euro'],['Volvo','วอลโว่','sedan','euro'],
+  ['Audi','ออดี้','sedan','euro'],['Volkswagen','โฟล์ค vw','sedan','euro'],['Mini Cooper','มินิ','sedan','euro'],
+  /* SUV / MPV */
+  ['Toyota Yaris Cross','ยาริส ครอส','suv',null,{t:'yc'}],
+  ['Toyota Fortuner','ฟอร์จูนเนอร์','suv',null,{t:'suv'}],['Toyota Innova','อินโนว่า','suv',null,{t:'suv'}],
+  ['Toyota Veloz','เวลอซ','suv',null,{t:'suv'}],['Toyota Corolla Cross','โคโรล่าครอส ครอส','suv',null,{t:'suv'}],
+  ['Honda CR-V','crv ซีอาร์วี','suv',null,{t:'suv'}],['Honda HR-V','hrv','suv',null,{t:'suv'}],
+  ['Isuzu MU-X','มิวเอ็กซ์ mux','suv',null,{t:'suv'}],['Isuzu MU-7','มิว7','suv',null,{t:'suv'}],
+  ['Mitsubishi Pajero Sport','ปาเจโร่','suv',null,{t:'suv'}],['Mitsubishi Xpander','เอ็กซ์แพนเดอร์','suv',null,{t:'suv'}],
+  ['Mitsubishi Xforce','เอ็กซ์ฟอร์ซ','suv',null,{t:'suv'}],
+  ['Ford Everest','เอเวอเรสต์','suv',null,{t:'suv'}],['Ford Escape','เอสเคป','suv',null,{t:'suv'}],['Ford EcoSport','อีโค่สปอร์ต','suv',null,{t:'suv'}],
+  ['Nissan X-Trail','เอ็กซ์เทรล','suv',null,{t:'suv'}],['Nissan Terra','เทอร์ร่า','suv',null,{t:'suv'}],
+  ['Nissan Juke','จู๊ค','suv',null,{t:'suv'}],['Nissan Livina','ลิวิน่า','suv',null,{t:'suv'}],
+  ['Mazda CX-5','cx5','suv',null,{t:'suv'}],
+  ['MG HS / HS PHEV','เอ็มจี','suv',null,{t:'suv'}],['MG ZS (ไม่ใช่ EV)','เอ็มจี','suv',null,{t:'suv'}],['MG GS','เอ็มจี','suv',null,{t:'suv'}],
+  ['Suzuki Ertiga','เออติก้า','suv',null,{t:'suv'}],['Suzuki XL7','xl7','suv',null,{t:'suv'}],
+  ['Haval H6','ฮาวาล','suv',null,{t:'suv'}],['Haval Jolion','ฮาวาล โจลีออน','suv',null,{t:'suv'}],['Tank 300','แทงค์','suv',null,{t:'suv'}],
+  /* กระบะ (เลือก 4 ประตู / แคป / คอก / ตู้ ต่อในข้อ 2) */
+  ['Toyota Hilux Revo','รีโว่ ไฮลักซ์','pickup'],['Toyota Hilux Vigo','วีโก้','pickup'],['Toyota Hilux Champ','แชมป์','pickup'],
+  ['Isuzu D-Max','ดีแม็ก ดีแมกซ์ dmax','pickup'],['Ford Ranger','เรนเจอร์','pickup'],
+  ['Mitsubishi Triton','ไทรทัน','pickup'],['Nissan Navara','นาวาร่า','pickup'],['Mazda BT-50','บีที50','pickup'],['MG Extender','เอ็กซ์เทนเดอร์','pickup'],
+  /* EV */
+  ['Wuling Air ev','วูหลิง','ev',null,{e:0}],['Wuling Binguo','วูหลิง','ev',null,{e:0}],['Changan Lumin','ฉางอาน','ev',null,{e:0}],
+  ['BYD Atto 1','บีวายดี','ev',null,{e:0,byd:1}],
+  ['BYD Dolphin','บีวายดี ดอลฟิน','ev',null,{e:1,byd:1}],['BYD Atto 2','บีวายดี','ev',null,{e:1,byd:1}],['MG 4','mg4 เอ็มจี','ev',null,{e:1}],
+  ['ORA Good Cat','โอร่า กู๊ดแคท','ev',null,{e:1}],['Geely EX2','จีลี่','ev',null,{e:1}],['AION UT','ไอออน','ev',null,{e:1}],
+  ['BYD Atto 3','บีวายดี','ev',null,{e:2,byd:1}],['BYD M6','บีวายดี','ev',null,{e:2,byd:1}],['BYD e6','บีวายดี','ev',null,{e:2,byd:1}],
+  ['MG ZS EV','เอ็มจี','ev',null,{e:2}],['MG ES','เอ็มจี','ev',null,{e:2}],['MG S5','เอ็มจี','ev',null,{e:2}],['MG EP / EP Plus','เอ็มจี','ev',null,{e:2}],
+  ['ORA 5','โอร่า','ev',null,{e:2}],['AION Y Plus','ไอออน','ev',null,{e:2}],
+  ['BYD Seal','บีวายดี ซีล','ev',null,{e:3,byd:1}],['AION ES','ไอออน','ev',null,{e:3}],['Deepal L07','ดีพอล','ev',null,{e:3}],['ORA 07','โอร่า','ev',null,{e:3}],
+  ['BYD Sealion 7','บีวายดี ซีไลออน','ev',null,{e:4,byd:1}],['Deepal S05','ดีพอล','ev',null,{e:4}],['Deepal S07','ดีพอล','ev',null,{e:4}],
+  ['Honda e:N1','ฮอนด้า en1','ev',null,{e:4}],['Zeekr X','ซีคเกอร์','ev',null,{e:4}],['Jaecoo 5','เจคู','ev',null,{e:4}],['Jaecoo 6','เจคู','ev',null,{e:4}],
+  ['Geely EX5','จีลี่','ev',null,{e:4}],['Chery V23','เชอรี่','ev',null,{e:4}],['AION V','ไอออน','ev',null,{e:4}],
+  /* รถตู้ (เลือกการใช้งานต่อในข้อ 2) */
+  ['Toyota Commuter','คอมมูเตอร์ ตู้','van'],['Toyota Hiace','ไฮเอซ ตู้','van'],['Toyota Ventury','เวนจูรี่ ตู้','van'],
+  ['Nissan Urvan','เออแวน ตู้','van'],['Joylong','จอยลอง ตู้','van'],
+  /* มอเตอร์ไซค์ */
+  ['Honda Wave 110i','เวฟ','moto',null,{cc:'0-110'}],['Honda Wave 125i','เวฟ','moto',null,{cc:'111-200'}],
+  ['Honda Scoopy','สกูปปี้','moto',null,{cc:'0-110'}],['Honda Click 125i','คลิก','moto',null,{cc:'111-200'}],['Honda Click 160','คลิก','moto',null,{cc:'111-200'}],
+  ['Honda PCX 160','พีซีเอ็กซ์','moto',null,{cc:'111-200'}],['Honda ADV 160','เอดีวี','moto',null,{cc:'111-200'}],['Honda Lead 125','ลีด','moto',null,{cc:'111-200'}],
+  ['Honda Forza 350','ฟอร์ซ่า','moto',null,{cc:'201+'}],
+  ['Yamaha Fino','ฟีโน่','moto',null,{cc:'111-200'}],['Yamaha Grand Filano','แกรนด์ฟีลาโน่','moto',null,{cc:'111-200'}],
+  ['Yamaha NMAX 155','เอ็นแม็กซ์','moto',null,{cc:'111-200'}],['Yamaha Aerox 155','แอร็อกซ์','moto',null,{cc:'111-200'}],
+  ['Yamaha XMAX 300','เอ็กซ์แม็กซ์','moto',null,{cc:'201+'}],['Yamaha Finn','ฟินน์','moto',null,{cc:'111-200'}],
+].map(([n,k,v,s,x])=>({n,k:(n+' '+(k||'')).toLowerCase().replace(/[\s\-.]/g,''),v,s:s||null,...(x||{})}));
+
 /* ---------- แผนประกันรถ (ตารางอัตราเบี้ยมิตรแท้ ปี 2569 · สำหรับรถติดกล้องบันทึกภาพ) ----------
    veh/sub: ประเภทรถ/แบบย่อยที่ทำได้ · ageMin/ageMax: อายุรถ · dealerAgeMax: ซ่อมห้างได้ถึงอายุ
    duo:[ซ่อมอู่, ซ่อมห้าง] · price (from=1 คือ "เริ่มต้น") · by:{sub|veh|prov: เบี้ย} · byFn: คำนวณเอง
@@ -357,7 +456,7 @@ const CAR=[
   {id:'one_large',cls:'1',nm:'มิตรแท้หนึ่งเดียว เก๋งใหญ่',veh:['sedan'],sub:['large'],duo:[14700,17100],ageMax:15,dealerAgeMax:5,
    md:'Toyota Camry, Wish, Prius · Honda Accord · Nissan Teana · Mitsubishi Space Wagon (ยกเว้นรุ่น 3500cc)',
    li:[...ONE_LI('ซ่อมอู่ 5,000 / ซ่อมห้าง 6,000 บาท'),'ทุนประกันสูงสุด 1,900,000 บาท · คนในรถ 100,000 บาท/คน','ซ่อมอู่ รถอายุไม่เกิน 15 ปี · ซ่อมห้าง ไม่เกิน 5 ปี']},
-  {id:'one_benz',cls:'1',nm:'มิตรแท้หนึ่งเดียว Mercedes-Benz',veh:['sedan'],sub:['euro'],price:26900,ageMax:15,note:'ซ่อมอู่ · เฉพาะ C-Class และ E-Class',
+  {id:'one_benz',mf:m=>m.t==='benz',cls:'1',nm:'มิตรแท้หนึ่งเดียว Mercedes-Benz',veh:['sedan'],sub:['euro'],price:26900,ageMax:15,note:'ซ่อมอู่ · เฉพาะ C-Class และ E-Class',
    li:['ป.1 คุ้มครองทั้งคัน สำหรับ Benz C-Class / E-Class','ทุนประกันสูงสุด 3,000,000 บาท','ค่าเสียหายส่วนแรก 9,900 บาท','ไม่รับรุ่น Sport 2 ประตู, AMG และ Kompressor']},
   {id:'pro8',cls:'1',nm:'มิตรแท้หนึ่งเดียว โปร-8',sub2:'สำหรับรถอายุ 8–15 ปี',veh:['sedan','pickup'],sub:['small','mid','p4','p2'],price:9900,ageMin:8,ageMax:15,note:'ซ่อมอู่ · ค่าเสียหายส่วนแรก 4,000 บาท',
    li:['ป.1 คุ้มครองทั้งคัน สำหรับรถอายุ 8–15 ปี','ราคาเดียวทุกระดับพฤติกรรมการขับขี่','ทุนประกันสูงสุด 900,000 บาท','เก๋งเล็ก เก๋งกลาง และกระบะ Toyota, Isuzu, Ford, Mitsubishi, Nissan, Mazda, MG']},
@@ -375,15 +474,15 @@ const CAR=[
    li:[...ONE_LI('ซ่อมอู่ 4,000 / ซ่อมห้าง 5,000 บาท'),'ทุนประกันสูงสุด 1,700,000 บาท','ซ่อมอู่ รถอายุไม่เกิน 7 ปี · ซ่อมห้าง ไม่เกิน 5 ปี (8 ปีขึ้นไปดูแผนโปร-8)']},
   {id:'x_pk',cls:'1',nm:'ป.1 Extra กระบะบรรทุก',tag:'BEST SELLER',veh:['pickup'],sub:['p2'],price:13900,from:1,note:'ทุนประกัน 200,000 บาท',
    li:['ไม่มีค่าเสียหายส่วนแรก (Deductible)','รับส่วนลดประวัติดีต่อเนื่อง สูงถึง 50%']},
-  {id:'one_suv',cls:'1',nm:'มิตรแท้หนึ่งเดียว SUV / MPV',veh:['suv'],duo:[11500,13600],ageMax:15,dealerAgeMax:5,
+  {id:'one_suv',mf:m=>m.t!=='yc',cls:'1',nm:'มิตรแท้หนึ่งเดียว SUV / MPV',veh:['suv'],duo:[11500,13600],ageMax:15,dealerAgeMax:5,
    md:'Fortuner, Innova, Veloz, Corolla Cross · Everest · CR-V, HR-V · MU-X, MU-7 · Pajero, Xpander, Xforce · X-Trail, Terra, Juke, Livina · CX-5 · MG HS PHEV, ZS, GS · Ertiga, XL7 · Haval H6, Jolion · Tank 300',
    li:[...ONE_LI('ซ่อมอู่ 5,000 / ซ่อมห้าง 6,000 บาท'),'ทุนประกันสูงสุด 1,800,000 บาท','ซ่อมอู่ รถอายุไม่เกิน 15 ปี · ซ่อมห้าง ไม่เกิน 5 ปี']},
-  {id:'one_yc',cls:'1',nm:'มิตรแท้หนึ่งเดียว Yaris Cross',veh:['suv'],duo:[9600,12400],ageMax:15,dealerAgeMax:5,
+  {id:'one_yc',mf:m=>m.t==='yc',cls:'1',nm:'มิตรแท้หนึ่งเดียว Yaris Cross',veh:['suv'],duo:[9600,12400],ageMax:15,dealerAgeMax:5,
    md:'Toyota Yaris Cross',
    li:[...ONE_LI('ซ่อมอู่ 4,000 / ซ่อมห้าง 5,000 บาท'),'ทุนประกันสูงสุด 900,000 บาท','ซ่อมอู่ รถอายุไม่เกิน 15 ปี · ซ่อมห้าง ไม่เกิน 5 ปี']},
 
   /* ----- ป.1 รถยนต์ไฟฟ้า ----- */
-  {id:'ev_use',cls:'1',nm:'ป.1 ซ่อมห้าง รถยนต์ไฟฟ้า',sub2:'คุ้มครองแบตเตอรี่ตามอายุการใช้งาน',tag:'BEST SELLER',veh:['ev'],price:15400,from:1,ageMax:5,
+  {id:'ev_use',evp:1,cls:'1',nm:'ป.1 ซ่อมห้าง รถยนต์ไฟฟ้า',sub2:'คุ้มครองแบตเตอรี่ตามอายุการใช้งาน',tag:'BEST SELLER',veh:['ev'],price:15400,from:1,ageMax:5,
    note:'*ราคาเริ่มต้นสำหรับผู้ครอบครองรถ 2 ปีขึ้นไป อายุผู้เอาประกัน 30–55 ปี',
    tbl:{t:'เบี้ยแรกเข้า ทุน 200,000 บาท (ไม่ระบุผู้ขับขี่)',r:[
      ['City Car: Wuling Air, Binguo, Changan Lumin, BYD Atto 1',20800],
@@ -392,7 +491,7 @@ const CAR=[
      ['Sedan: BYD Seal, AION ES, Deepal L07, ORA 07',41400],
      ['SUV ใหญ่: BYD Sealion 7, Deepal S05/S07, Honda e:N1, Zeekr X, Jaecoo 5/6, Geely EX5, Chery V23, AION V',41400]]},
    li:['ไม่มีค่าเสียหายส่วนแรก','คุ้มครองเครื่องชาร์จและสายชาร์จ สูงสุด 20,000 บาท','คุ้มครองแบตเตอรี่ ตามอายุการใช้งาน','รถอายุไม่เกิน 5 ปี · ใช้รถไม่เกิน 40,000 กม./ปี']},
-  {id:'ev_byd',cls:'1',nm:'ป.1 ซ่อมห้าง BYD คุ้มครองแบต 100%',sub2:'เพิ่มเบี้ยประมาณ 1,500 บาท',veh:['ev'],price:16900,from:1,ageMax:5,
+  {id:'ev_byd',evp:1,mf:m=>!!m.byd,cls:'1',nm:'ป.1 ซ่อมห้าง BYD คุ้มครองแบต 100%',sub2:'เพิ่มเบี้ยประมาณ 1,500 บาท',veh:['ev'],price:16900,from:1,ageMax:5,
    note:'เฉพาะ BYD · *ราคาเริ่มต้นตามเงื่อนไขเดียวกับแผนแบตตามอายุใช้งาน',
    tbl:{t:'เบี้ยแรกเข้า ทุน 200,000 บาท (ไม่ระบุผู้ขับขี่)',r:[['BYD Atto 1',22300],['BYD Dolphin, Atto 2',30900],['BYD Atto 3, e6, M6',34300],['BYD Seal',42900],['BYD Sealion 7',42900]]},
    li:['คุ้มครองแบตเตอรี่ 100% ไม่หักตามอายุใช้งาน','ไม่มีค่าเสียหายส่วนแรก','คุ้มครองเครื่องชาร์จและสายชาร์จ สูงสุด 20,000 บาท','รถอายุไม่เกิน 5 ปี · ใช้รถไม่เกิน 40,000 กม./ปี']},
@@ -601,7 +700,7 @@ const COVC={'1':[1,1,1,1,2,1],'2+':[1,0,1,1,2,1],'3+':[1,0,0,0,0,1],'3':[0,0,0,0
 function tblHtml(p){
   if(!p.tbl) return '';
   const v=x=>typeof x==='number'?fmt(x):x;
-  return `<div class="tbl">${p.tbl.t?`<small>${p.tbl.t}</small>`:''}${p.tbl.r.map(r=>`<div><span>${r[0]}</span><b>${v(r[1])}${r[2]?`<em> / ${v(r[2])}</em>`:''}</b></div>`).join('')}</div>`;
+  return `<div class="tbl">${p.tbl.t?`<small>${p.tbl.t}</small>`:''}${p.tbl.r.map((r,i)=>`<div${evIdx(p)===i?' class="on"':''}><span>${r[0]}</span><b>${v(r[1])}${r[2]?`<em> / ${v(r[2])}</em>`:''}</b></div>`).join('')}</div>`;
 }
 function openPlan(id){
   const p=CAR.find(x=>x.id===id), pr=priceOf(p), cv=COVC[p.cls].slice();
@@ -641,7 +740,63 @@ function ctpBox(){
 }
 
 /* ---------- สถานะ ---------- */
-const S={veh:null, sub:null, age:'0-5', cc:'111-200', prov:'other', cat:'home'};
+const S={veh:null, sub:null, age:'0-5', cc:'111-200', prov:'other', cat:'home', model:null, year:null};
+const BE=new Date().getFullYear()+543;
+const ageBucket=a=>a<=5?'0-5':a<=7?'6-7':a<=10?'8-10':a<=15?'11-15':'16+';
+const grpNm=m=>{const sb=SUBS[m.v]; const o=sb&&m.s?sb.o.find(x=>x[0]===m.s):null; return o?o[1]:VEH.find(x=>x.id===m.v).nm;};
+const norm=t=>t.toLowerCase().replace(/[\s\-.]/g,'');
+
+/* ---------- ค้นหารุ่นรถ ---------- */
+function renderFind(){
+  const m=S.model;
+  let h='<div class="lb">ค้นหาจากรุ่นรถ (แนะนำ)</div>';
+  if(!m){
+    h+=`<div class="fbox"><input id="fq" type="search" autocomplete="off" placeholder="พิมพ์รุ่นรถ เช่น City, Revo, Yaris Cross, BYD" aria-label="ค้นหารุ่นรถ"><div class="sug hide" id="sug"></div></div>
+      <div class="hint">พิมพ์ภาษาไทยหรืออังกฤษก็ได้ ระบบจะเลือกกลุ่มรถและแผนที่ทำได้ให้อัตโนมัติ</div>`;
+  }else{
+    const yrs=[]; for(let y=BE;y>=BE-20;y--) yrs.push(y);
+    const age=S.year?BE-S.year+1:null;
+    h+=`<div class="picked"><div><b>${m.n}</b><span>กลุ่ม: ${grpNm(m)}${age?` · อายุรถ ${age} ปี`:''}</span></div><button id="fclr">เปลี่ยนรุ่น</button></div>${m.v==='pickup'?'<div class="hint">อย่าลืมเลือกแบบกระบะ (4 ประตู / แคป / ติดคอก / ติดตู้) ในข้อ 2</div>':m.v==='van'?'<div class="hint">อย่าลืมเลือกการใช้งานรถตู้ในข้อ 2</div>':m.v==='moto'?'<div class="hint">อย่าลืมเลือกจังหวัดที่จดทะเบียนในข้อ 2</div>':''}
+      <div class="yr"><select id="fyr" aria-label="ปีจดทะเบียน"><option value="">เลือกปีจดทะเบียน (พ.ศ.)</option>${yrs.map(y=>`<option value="${y}"${S.year===y?' selected':''}>${y}</option>`).join('')}<option value="old"${S.year===BE-21?' selected':''}>${BE-21} หรือเก่ากว่า</option></select></div>`;
+  }
+  $('find').innerHTML=h;
+  if(!m){
+    const q=$('fq'), sg=$('sug'); let hits=[], hi=0;
+    const show=()=>{
+      const t=norm(q.value);
+      if(!t){sg.classList.add('hide');return;}
+      hits=MODELS.filter(x=>x.k.includes(t)).slice(0,8); hi=0;
+      sg.innerHTML=hits.length?hits.map((x,i)=>`<button data-i="${i}"${i===0?' class="hi"':''}><span>${x.n}</span><small>${grpNm(x)}</small></button>`).join('')
+        :`<div class="no">ไม่เจอรุ่นนี้ ลองพิมพ์ใหม่ หรือเลือกประเภทรถด้านล่าง<br>หรือทัก LINE ให้ตัวแทนเช็คให้ได้เลยครับ</div>`;
+      sg.classList.remove('hide');
+      sg.querySelectorAll('button').forEach(b=>b.onclick=()=>pickModel(hits[+b.dataset.i]));
+    };
+    q.oninput=show;
+    q.onkeydown=e=>{
+      const bs=sg.querySelectorAll('button'); if(!bs.length) return;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('hi',i===hi));}
+      if(e.key==='Enter'){e.preventDefault();pickModel(hits[hi]);}
+    };
+  }else{
+    $('fclr').onclick=()=>{S.model=null;renderFind();renderQs();renderResults();setTimeout(()=>$('fq').focus(),30);};
+    $('fyr').onchange=e=>{
+      const v=e.target.value;
+      S.year=v===''?null:v==='old'?BE-21:+v;
+      if(S.year) S.age=ageBucket(BE-S.year+1);
+      renderFind();renderQs();renderResults();
+      if(S.year) setTimeout(()=>$('s3').scrollIntoView({behavior:'smooth',block:'start'}),60);
+    };
+  }
+}
+function pickModel(m){
+  if(!m) return;
+  const sameVeh=S.veh===m.v;
+  S.model=m; S.veh=m.v;
+  S.sub=m.s || (SUBS[m.v]?(sameVeh&&S.sub?S.sub:SUBS[m.v].o[0][0]):null);
+  if(m.cc) S.cc=m.cc;
+  renderFind(); renderVeh(); renderQs(); renderResults();
+  if(!S.year) setTimeout(()=>{$('fyr').focus();},30);
+}
 const AGE={'0-5':[0,5],'6-7':[6,7],'8-10':[8,10],'11-15':[11,15],'16+':[16,99]};
 const AGE_NM={'0-5':'ไม่เกิน 5 ปี','6-7':'6–7 ปี','8-10':'8–10 ปี','11-15':'11–15 ปี','16+':'มากกว่า 15 ปี'};
 const CC_MAX={'0-110':110,'111-200':200,'201+':999};
@@ -654,6 +809,7 @@ function renderVeh(){
   $('vehicles').querySelectorAll('.veh').forEach(b=>b.onclick=()=>{
     const first=!S.veh;
     if(S.veh!==b.dataset.veh){ S.veh=b.dataset.veh; S.sub=SUBS[S.veh]?SUBS[S.veh].o[0][0]:null; }
+    if(S.model){ S.model=null; renderFind(); }
     renderVeh(); renderQs(); renderResults();
     if(first) setTimeout(()=>$('s2').scrollIntoView({behavior:'smooth',block:'start'}),60);
   });
@@ -669,20 +825,25 @@ function renderQs(){
     h+=`<div class="q"><div class="lb">จังหวัดที่จดทะเบียน</div>${chips('prov',[['other','จังหวัดอื่นๆ'],['bkk','กทม. / สมุทรปราการ / อุบลฯ / นครสวรรค์']])}</div>`;
   }
   $('qs').innerHTML=h;
-  $('qs').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;renderQs();renderResults();});
+  $('qs').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; S[k]=b.dataset.v;
+    if(S.model && ((k==='sub'&&S.model.s)||(k==='cc'&&S.model.cc))) S.model=null;
+    if(k==='age') S.year=null;
+    renderFind();renderQs();renderResults();});
 }
 
 const subNm=()=>{const sb=SUBS[S.veh]; return sb?sb.o.find(o=>o[0]===S.sub)[1]:'';};
 const vehNm=()=>{const n=VEH.find(x=>x.id===S.veh).nm, s=subNm(); return s?`${n} · ${s}`:n;};
 const ageNm=()=>AGE_NM[S.age];
-const carDesc=()=>vehNm()+(S.veh!=='truck'?' อายุ '+ageNm():'')+(S.veh==='moto'?` (${S.cc} cc, ${PROV_NM[S.prov]})`:'');
+const carDesc=()=>(S.model?S.model.n+(S.year?` ปี ${S.year<=BE-21?BE-21+' หรือเก่ากว่า':S.year}`:'')+' · ':'')+vehNm()+(S.veh!=='truck'?' อายุ '+ageNm():'')+(S.veh==='moto'?` (${S.cc} cc, ${PROV_NM[S.prov]})`:'');
 
 function plansFor(){
   const [amin,amax]=AGE[S.age], noAge=S.veh==='truck';
   return CAR.filter(p=>p.veh.includes(S.veh)
     && (!SUBS[S.veh] || !p.sub || p.sub.includes(S.sub))
     && (noAge || ((!p.ageMax || amax<=p.ageMax) && (!p.ageMin || amin>=p.ageMin)))
-    && (S.veh!=='moto' || !p.ccMax || CC_MAX[S.cc]<=p.ccMax));
+    && (S.veh!=='moto' || !p.ccMax || CC_MAX[S.cc]<=p.ccMax)
+    && (!S.model || !p.mf || p.mf(S.model)));
 }
 function renderResults(){
   const list=plansFor();
@@ -714,7 +875,9 @@ function renderResults(){
   $('results').querySelectorAll('.covb').forEach(b=>b.onclick=()=>openPlan(b.dataset.plan));
   const cb=$('results').querySelector('.ctpCov'); if(cb) cb.onclick=openCtp;
 }
+const evIdx=p=>p.evp&&S.model&&S.model.e!=null?S.model.e:null;
 function valOf(p){
+  if(evIdx(p)!=null) return p.tbl.r[evIdx(p)][1];
   if(p.byFn) return p.byFn();
   if(p.by) return p.by[S.sub] ?? p.by[S.veh] ?? p.by[S.prov] ?? p.by._;
   return p.price;
@@ -728,10 +891,10 @@ function priceOf(p){
       sh:`<div class="pd">${duo(' (บาท/ปี)')}</div>`,
       txt:`ซ่อมอู่ ${fmt(p.duo[0])}${dealerOk?' / ซ่อมห้าง '+fmt(p.duo[1]):''} บาท`};
   }
-  const pr=valOf(p);
-  return {html:`<div class="price">${p.from?'<span class="fr">เริ่มต้น</span>':''}<b>${fmt(pr)}</b><span>บาท/ปี</span></div>${p.note?`<div class="note">${p.note}</div>`:''}`,
-    sh:`${p.from?'<span>เริ่มต้น</span> ':''}<b>${fmt(pr)}</b> <span>บาท/ปี</span>`,
-    txt:(p.from?'เริ่มต้น ':'')+fmt(pr)+' บาท'};
+  const pr=valOf(p), fr=p.from&&evIdx(p)==null;
+  return {html:`<div class="price">${fr?'<span class="fr">เริ่มต้น</span>':''}<b>${fmt(pr)}</b><span>บาท/ปี</span></div>${p.note?`<div class="note">${p.note}</div>`:''}`,
+    sh:`${fr?'<span>เริ่มต้น</span> ':''}<b>${fmt(pr)}</b> <span>บาท/ปี</span>`,
+    txt:(fr?'เริ่มต้น ':'')+fmt(pr)+' บาท'};
 }
 
 function renderOthers(){
@@ -769,7 +932,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
 
 $('lineMain').href=lineUrl('สวัสดีครับ สนใจทำประกัน รบกวนเช็คเบี้ยให้หน่อยครับ');
 $('lineMain').target='_blank';
-renderVeh(); renderCtp(); renderOthers();
+renderFind(); renderVeh(); renderCtp(); renderOthers();
+document.addEventListener('click',e=>{if(!e.target.closest('.fbox')){const g=$('sug'); if(g) g.classList.add('hide');}});
 </script>
 </body>
 </html>
